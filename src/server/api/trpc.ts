@@ -22,17 +22,17 @@ export const createTRPCContext = async (opts: { req: Request; resHeaders: Header
 }
 
 const t = initTRPC.context<typeof createTRPCContext>().create({
-  errorFormatter({ shape, error }) {
+  errorFormatter(opts) {
     return {
-      ...shape,
+      ...opts.shape,
       data: {
-        ...shape.data,
+        ...opts.shape.data,
         zodError:
-          error.cause instanceof Error && error.cause.name === 'ZodError'
-            ? error.cause.flatten()
+          opts.error.cause instanceof Error && opts.error.cause.name === 'ZodError'
+            ? (opts.error.cause as unknown as { flatten: () => unknown }).flatten()
             : null,
       },
-    },
+    }
   },
 })
 

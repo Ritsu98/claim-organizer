@@ -1,15 +1,26 @@
-FROM node:20-alpine
+FROM node:20-slim
+
+# Install OpenSSL and other dependencies for Prisma
+RUN apt-get update && \
+    apt-get install -y openssl && \
+    rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# Install dependencies
+# Copy package files
 COPY package.json package-lock.json* ./
-RUN npm ci
 
-# Copy source files
+# Copy Prisma schema (needed for postinstall script that runs prisma generate)
+COPY prisma ./prisma
+
+# Install dependencies
+# If package-lock.json exists, use npm ci, otherwise npm install
+RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+# Copy remaining source files
 COPY . .
 
-# Generate Prisma client
+# Ensure Prisma client is generated
 RUN npx prisma generate
 
 EXPOSE 3000
