@@ -5,6 +5,13 @@ interface DataRow {
   rowIndex: number
   originalData: Record<string, unknown>
   processedData?: Record<string, unknown>
+  // Extracted fields for fast querying
+  companyName?: string | null
+  nip?: string | null
+  amount?: number | null
+  currency?: string | null
+  dueDate?: Date | null
+  issueDate?: Date | null
   groupId?: string | null
 }
 

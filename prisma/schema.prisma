@@ -45,16 +45,31 @@ model Import {
 }
 
 model DataRow {
-  id           String   @id @default(cuid())
+  id           String    @id @default(cuid())
   importId     String
   rowIndex     Int
-  originalData Json     // Original Excel row data
-  processedData Json?   // Processed/enriched data
+  originalData Json      // Original Excel row data (full JSON preserved)
+  processedData Json?    // Processed/enriched data
+  
+  // Extracted fields for fast querying (from originalData)
+  companyName  String?   // From "Nazwa kontahenta (pełna)"
+  nip          String?   // From "NIP"
+  amount       Decimal?  // From "SUMA (do spisu)"
+  currency     String?   // From "waluta"
+  dueDate      DateTime? // From "data wymagalności"
+  issueDate    DateTime? // From "data wystawienia"
+  
   groupId      String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  import       Import   @relation(fields: [importId], references: [id], onDelete: Cascade)
-  group        Group?   @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  import       Import    @relation(fields: [importId], references: [id], onDelete: Cascade)
+  group        Group?    @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  
+  // Indexes for fast filtering/grouping
+  @@index([companyName])
+  @@index([importId, companyName])
+  @@index([groupId, companyName])
+  @@index([nip])
 }
 
 model Group {
